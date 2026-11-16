@@ -38,8 +38,12 @@ catalog:
   syncpack: ^15.3.3
   tailwindcss: ^4.3.4
   typescript: ^7.0.2
-  vite: ^7.2.0
-  vite-plus: ^1.6.0
+  # The package alias lets every unit use Vite+'s Vite-compatible core while
+  # keeping its manifest's standard `vite` dependency name. A separate Vite
+  # release under Vite+ makes the Cloudflare plugin's test runner fail with
+  # "Missing field `moduleType`".
+  vite: npm:@voidzero-dev/vite-plus-core@1.6.0
+  vite-plus: 1.6.0
   vitest: 5.1.0
   wrangler: ^4.162.0
 
@@ -92,3 +96,6 @@ audit:
     # published 2026-09 against extract-zip <=2.0.1 with no patched version.
     # Remove together with the entry above.
     - GHSA-7pqw-9j4j-h8q3
+
+overrides:
+  "vite@*": "npm:@voidzero-dev/vite-plus-core@1.6.0"
