@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -9,8 +9,8 @@ const repoRoot = join(import.meta.dirname, '..');
 /**
  * "pnpm is the only package manager" is stated in three places that cannot
  * enforce it: `.npmrc` (`engine-strict=true` constrains Node, not the manager),
- * `packageManager` (pnpm and CI read it; npm, yarn and bun do not have to) and
- * the README. None of them stops `npm install` from being run in a checkout
+ * `packageManager` (pnpm, Vite+ and CI read it; npm, yarn and bun do not have
+ * to) and the README. None of them stops `npm install` from being run in a checkout
  * and none of them notices the lockfile it leaves behind.
  *
  * A foreign lockfile is the observable, durable consequence of the mistake —
@@ -46,25 +46,22 @@ describe('package manager invariants', () => {
     expect(trackedFiles()).toContain('pnpm-lock.yaml');
   });
 
-  // mise is the only installer of Node.js and pnpm on a developer machine
-  // (adr/030-use-mise.md), so `devEngines` must not exist: with `onFail:
-  // download` pnpm would fetch its own copy and bypass mise. `packageManager`
-  // stays because CI (pnpm/setup) reads the pnpm version from it and must
-  // match mise.toml. This workspace declares no `engines`, so mise.toml alone
-  // selects Node.js locally.
-  it('pins Node and pnpm in mise.toml and mirrors pnpm for CI', () => {
+  // Vite+ (`vp env`) installs Node.js and pnpm (adr/031-use-vite-plus-for-node-and-pnpm.md).
+  // package.json is the single source it reads, and CI reads the same fields:
+  // `engines.node` for Node.js and `packageManager` for pnpm. There is no
+  // mise.toml, and no `devEngines` (with `onFail: download` pnpm would fetch its
+  // own copy behind Vite+).
+  it('declares Node and pnpm once in package.json for Vite+ and CI', () => {
     const manifest: {
       packageManager?: string;
       engines?: { node?: string };
       devEngines?: unknown;
     } = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'));
-    const miseTools = readFileSync(join(repoRoot, 'mise.toml'), 'utf8');
-    const pnpmVersion = /^pnpm\s*=\s*"([^"]+)"/mu.exec(miseTools)?.[1];
 
+    expect(existsSync(join(repoRoot, 'mise.toml'))).toBe(false);
     expect(manifest.devEngines).toBeUndefined();
-    expect(pnpmVersion).toMatch(/^\d+\.\d+\.\d+$/u);
-    expect(manifest.packageManager).toBe(`pnpm@${pnpmVersion}`);
-    expect(manifest.engines).toBeUndefined();
+    expect(manifest.engines?.node).toMatch(/^\d+\.\d+\.\d+$/u);
+    expect(manifest.packageManager).toMatch(/^pnpm@\d+\.\d+\.\d+$/u);
   });
 
   // pnpm 12 parses pnpm-workspace.yaml with a Rust YAML parser that refuses a

@@ -14,12 +14,11 @@ Worker names, production routes, bindings, rate-limit namespaces, and Wrangler e
 
 ## Setup
 
-Development runs directly on the host. mise installs Node.js and pnpm from `mise.toml`, and
-direnv loads shell environment variables from `.envrc` (ADRs 029 and 030). Install them at the
+Development runs directly on the host. Vite+ (`vp env`) installs Node.js and pnpm from
+`package.json`, and direnv loads shell environment variables from `.envrc` (ADRs 029 and 031). Install them at the
 repository root:
 
 ```sh
-mise install
 pnpm install
 ```
 

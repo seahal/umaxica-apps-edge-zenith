@@ -7,13 +7,12 @@ and Podman Compose setup were removed on 2026-11-16
 
 ## Toolchain
 
-mise installs Node.js and pnpm from `mise.toml` ([ADR 030](../../adr/030-use-mise.md)); no other
-version manager and no pnpm self-download are used. `package.json` keeps `packageManager` for CI,
-matching `mise.toml`. Use `pnpm` directly; npm, npx,
-yarn and Bun are not used.
+Vite+ (`vp env`, the global CLI) installs Node.js and pnpm
+([ADR 031](../../adr/031-use-vite-plus-for-node-and-pnpm.md)). It reads the versions from
+`package.json` — `engines.node` and `packageManager` — which CI reads too; there is no `mise.toml`
+and no pnpm self-download. Use `pnpm` directly; npm, npx, yarn and Bun are not used.
 
 ```bash
-mise install
 pnpm install
 pnpm --dir app/apex run dev
 ```

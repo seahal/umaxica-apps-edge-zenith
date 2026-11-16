@@ -6,9 +6,9 @@ Zenith contains five standalone Hono Workers: `app/apex`, `com/apex`, `org/apex`
 
 - pnpm is the only package manager. Do not use npm, npx, yarn, or bun.
 - Install with `pnpm install` from the workspace root.
-- mise installs Node.js and pnpm from `mise.toml` (adr/030-use-mise.md). Keep `package.json#packageManager`
-  and `engines.node`, which CI reads, aligned with `mise.toml`. Shell environment variables come from
-  direnv (`.envrc`, adr/029-use-direnv.md).
+- Vite+ (`vp env`) installs Node.js and pnpm from `package.json#engines.node` and
+  `packageManager` (adr/031-use-vite-plus-for-node-and-pnpm.md); CI reads the same fields. Shell
+  environment variables come from direnv (`.envrc`, adr/029-use-direnv.md).
 - `pnpm-workspace.yaml` lists the five deployment units. Each package owns its dependencies and its Vite, TypeScript, Vitest, Oxlint, Oxfmt, Knip, and Wrangler configuration.
 
 ## Commands
