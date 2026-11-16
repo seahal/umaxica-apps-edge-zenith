@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "format": "pnpm -r run format && vp fmt . --write",
-    "format:check": "pnpm -r run format:check && vp fmt . --check",
+    "format": "pnpm -r run format && vp fmt --config .oxfmtrc.json . --write",
+    "format:check": "pnpm -r run format:check && vp fmt --config .oxfmtrc.json . --check",
     "lint": "pnpm -r run lint && vp lint --type-aware --fix .",
     "lint:check": "pnpm -r run lint:check && vp lint --type-aware .",
     "lint:fix": "pnpm -r run lint && vp lint --type-aware --fix .",

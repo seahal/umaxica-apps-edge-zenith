@@ -2,24 +2,26 @@ pre-commit:
   parallel: true
   commands:
     format:
-      glob: "*.{js,jsx,ts,tsx,json,jsonc,yaml,yml,md,mdx}"
-      run: pnpm exec vp fmt --write {staged_files}
+      glob: '*.{js,jsx,ts,tsx,json,jsonc,yaml,yml,md,mdx}'
+      # `vp fmt` does not discover .oxfmtrc.json; without --config it formats with
+      # the defaults (double quotes) and stage_fixed commits that.
+      run: pnpm exec vp fmt --config .oxfmtrc.json --write {staged_files}
       stage_fixed: true
     lint:
-      glob: "*.{js,jsx,ts,tsx}"
+      glob: '*.{js,jsx,ts,tsx}'
       run: pnpm exec vp lint {staged_files}
     # Scoped to what is being committed, like format and lint above: a
     # dictionary miss is a one-word fix and finding it here costs a second,
     # while finding it in CI costs a round trip. `--no-must-find-files` keeps
     # the hook quiet when the glob matched nothing lefthook could pass on.
     spelling:
-      glob: "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,yaml,yml,md,css}"
+      glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,yaml,yml,md,css}'
       run: pnpm exec cspell lint --no-progress --no-must-find-files {staged_files}
     # Only fires when a manifest or the catalog is staged, which is the only way
     # a version can drift. Reads every manifest when it does, and is
     # measured at well under a second — the whole check is JSON parsing.
     deps:
-      glob: "{package.json,pnpm-workspace.yaml,*/*/package.json}"
+      glob: '{package.json,pnpm-workspace.yaml,*/*/package.json}'
       run: pnpm run check:deps
 
 # Both hooks stay deliberately thin and root-owned. Each deployment unit now

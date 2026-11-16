@@ -12,16 +12,16 @@ old edge repository into three. Current names: `umaxica-apps-edge-zenith` (the g
 acme or apex), `umaxica-apps-edge-sphere`, `umaxica-apps-edge-press`. Each repository was copied
 whole and now deletes what it does not own.
 
-| Path | zenith | sphere | press |
-| --- | --- | --- | --- |
-| `{app,com,org,dev,net}/apex` | keep | delete | delete |
-| `{app,org}/core` | delete | keep | delete |
-| `com/core` | delete | delete (retired) | delete |
-| `{app,com,org}/{docs,help,info,news}` | delete | delete | keep |
-| `all/busy` | delete | keep until unneeded | delete |
-| `tools/vpc-probe` | delete | keep | delete |
-| other `tools/`, `scripts/`, `test/`, `e2e/`, `.mcp.json` | keep only what a kept package uses | same | same |
-| `adr/`, `docs/`, `research/`, `specs/`, `plans/` | keep what concerns kept packages | same | same |
+| Path                                                     | zenith                             | sphere              | press  |
+| -------------------------------------------------------- | ---------------------------------- | ------------------- | ------ |
+| `{app,com,org,dev,net}/apex`                             | keep                               | delete              | delete |
+| `{app,org}/core`                                         | delete                             | keep                | delete |
+| `com/core`                                               | delete                             | delete (retired)    | delete |
+| `{app,com,org}/{docs,help,info,news}`                    | delete                             | delete              | keep   |
+| `all/busy`                                               | delete                             | keep until unneeded | delete |
+| `tools/vpc-probe`                                        | delete                             | keep                | delete |
+| other `tools/`, `scripts/`, `test/`, `e2e/`, `.mcp.json` | keep only what a kept package uses | same                | same   |
+| `adr/`, `docs/`, `research/`, `specs/`, `plans/`         | keep what concerns kept packages   | same                | same   |
 
 Paths not listed follow the same rule: keep what a kept package uses.
 
