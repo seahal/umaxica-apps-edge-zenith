@@ -14,19 +14,22 @@ Worker names, production routes, bindings, rate-limit namespaces, and Wrangler e
 
 ## Setup
 
-Use Node.js 26.13.1 and pnpm 12.18.0. Install dependencies at the repository root:
+Development runs directly on the host. mise installs Node.js and pnpm from `mise.toml`, and
+direnv loads shell environment variables from `.envrc` (ADRs 029 and 030). Install them at the
+repository root:
 
 ```sh
+mise install
 pnpm install
 ```
 
-Start one Worker from the rootless Dev Container:
+Start one Worker:
 
 ```sh
 pnpm --dir app/apex run dev
 ```
 
-The other packages use the same command with their workspace path. The standalone Compose profile can start each package as its own service; `podman compose --profile app up app-apex` starts the app apex Worker. The default Dev Container publishes the five local ports and Wrangler's login callback.
+The other packages use the same command with their workspace path.
 
 ## Development commands
 

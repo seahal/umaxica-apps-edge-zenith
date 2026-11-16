@@ -1,7 +1,7 @@
 # Wrangler authentication
 
-Wrangler uses an interactive OAuth session inside the development container. Do not add an API
-token to the image, repository, or package configuration.
+Wrangler uses an interactive OAuth session on the developer's machine. Do not add an API token to
+the repository or package configuration.
 
 ## Browser login
 
@@ -11,7 +11,7 @@ From the workspace container, run:
 pnpm run login
 ```
 
-The host-loopback callback on port `8976` is forwarded by the Dev Container configuration.
+The loopback callback on port `8976` works when the browser runs on the same machine as Wrangler.
 
 ## Device authorization
 

@@ -1,41 +1,33 @@
 # Edge development environment
 
-The development environment uses rootless Podman and a workspace container named `core`. The
-repository owns five standalone Hono Workers: `app/apex`, `com/apex`, `org/apex`, `net/apex`, and
-`dev/apex`. The container does not receive the host HOME, private keys, CLI credential stores, or
-Podman/Docker sockets.
+Development runs directly on the developer's machine. The repository owns five standalone Hono
+Workers: `app/apex`, `com/apex`, `org/apex`, `net/apex`, and `dev/apex`. The development container
+and Podman Compose setup were removed on 2026-11-16
+([ADR 028](../../adr/028-remove-development-container-and-compose.md)).
 
-## Dev Container
+## Toolchain
 
-`compose.yaml` plus `compose.workspace.yaml` are a complete standard environment: a
-fresh clone starts with no
-local file created.
-
-## Startup
-
-Start the environment with `scripts/dev-start`; it also takes the optional Tunnel flag:
+mise installs Node.js and pnpm from `mise.toml` ([ADR 030](../../adr/030-use-mise.md)); no other
+version manager and no pnpm self-download are used. `package.json` keeps `packageManager` for CI,
+matching `mise.toml`. Use `pnpm` directly; npm, npx,
+yarn and Bun are not used.
 
 ```bash
-scripts/dev-start [--tunnel]
+mise install
+pnpm install
+pnpm --dir app/apex run dev
 ```
 
-The connector reads `CLOUDFLARED_TOKEN` from the ignored repository-root `.env`. Public tunnel
-hostnames must remain protected by Cloudflare Access. The repository does not manage the external
-Tunnel ingress or Access configuration; see [Tunnel development](../operations/cloudflare-tunnel-development.md).
+## Environment variables
 
-The `app` Compose profile can run an apex Worker as its own service. For example:
+direnv loads shell environment variables from `.envrc`, then the git-ignored `.envrc.credential`
+and `.envrc.local` ([ADR 029](../../adr/029-use-direnv.md)). There are no `.env` files. Worker vars
+and secrets are not shell variables; they go in each unit's git-ignored `.dev.vars`.
 
-```bash
-podman compose --profile app up app-apex
-```
+## Credentials
 
-The optional local override in `compose.override.yaml.example` is host-specific. The base files are
-enough for a fresh clone; no override is required.
-
-## Toolchain and credentials
-
-Use Node.js 26.13.1 and pnpm 12.18.0. Wrangler credentials are obtained interactively inside the
-container with `pnpm run login` or `pnpm run login:device`; see
-[Wrangler authentication](wrangler-authentication.md). Other development credentials and container
-boundaries are documented in [credential and secret management](credential-and-secret-management.md)
-and [container security policy](container-security-policy.md).
+Wrangler credentials are obtained interactively with `pnpm run login` or `pnpm run login:device`;
+see [Wrangler authentication](wrangler-authentication.md). Other development credentials are
+documented in [credential and secret management](credential-and-secret-management.md). Public Tunnel
+hostnames must remain protected by Cloudflare Access; no way to run the Edge-owned Tunnel connector
+is defined after the container removal ([Tunnel development](../operations/cloudflare-tunnel-development.md)).

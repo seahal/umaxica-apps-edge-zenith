@@ -138,12 +138,12 @@ jobs:
       - run: pnpm --dir "$UNIT_DIR" run knip
         env:
           UNIT_DIR: ${{ matrix.dir }}
-          NODE_OPTIONS: '--max-old-space-size=4096'
+          NODE_OPTIONS: "--max-old-space-size=4096"
           # Knip's own switch for oxc-parser's raw-transfer mode, which reserves
           # one multi-gigabyte ArrayBuffer up front. On ubuntu-slim that fails
           # with "RangeError: Array buffer allocation failed"; the ordinary
           # parse path gives the same result.
-          KNIP_DISABLE_RAW_TRANSFER: '1'
+          KNIP_DISABLE_RAW_TRANSFER: "1"
 
   secret-scan:
     runs-on: ubuntu-slim
@@ -290,8 +290,8 @@ jobs:
   # runs locally.
   #
   # `test:e2e` is deliberately NOT here. Playwright needs a browser binary that
-  # neither this workflow nor `Containerfile` installs, so adding the job would
-  # mean adding `playwright install --with-deps` to both; it stays a documented
+  # this workflow does not install, so adding the job would mean adding
+  # `playwright install --with-deps` here; it stays a documented
   # local gate until that is a decision someone makes on purpose.
   test-api:
     runs-on: ubuntu-slim
