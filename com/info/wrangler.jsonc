@@ -106,7 +106,7 @@
     //
     // Rails is reached instead through the direct transport
     // in `src/lib/rails-client.ts`, gated on EDGE_LOCAL_NODE_RUNTIME +
-    // EDGE_LOCAL_RAILS_ENABLED, over the private Podman network. Measured
+    // EDGE_LOCAL_RAILS_ENABLED, to the local Rails origin. Measured
     // 2026-08-22: workerd reaches `http://docs.app.localhost:<port>` with
     // `global_fetch_strictly_public` set, so that flag needs no exception here.
     //

@@ -32,7 +32,7 @@ describe('rails client', () => {
     expect(new URL(requestUrl).pathname).toBe('/edge/v0/health');
   });
 
-  it('uses the private Podman transport only for explicit local development', async () => {
+  it('uses the direct local transport only for explicit local development', async () => {
     const fetchSpy = vi.fn<typeof fetch>(() =>
       Promise.resolve(new Response('ok', { status: 200 })),
     );

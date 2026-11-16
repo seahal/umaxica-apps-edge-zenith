@@ -35,7 +35,7 @@ pre-commit:
 # that ordering mean anything: without it lefthook runs every command even after
 # one has failed, so a misspelt word still costs a full test run before it is
 # reported. With it, the hook stops at the first failure and the ordering below
-# decides how long a developer waits. Measured on the development container,
+# decides how long a developer waits. Measured in the former development container,
 # 2026-08-18:
 #
 #   check:deps          0.35s

@@ -1,5 +1,9 @@
 # Cloudflare Tunnel development exposure
 
+> **2026-11-16 — development container and Podman Compose removed.** Every reference below to
+> `compose.yaml`, `core`, `scripts/dev-start`, Podman networks or the containerised connector
+> describes the removed setup. No replacement way to run the Edge-owned Tunnel connector is defined yet.
+
 > **2026-10-14 — app/com/org apex reintroduced** as repository units by
 > [ADR 027](../../adr/027-reintroduce-app-com-org-apex-units.md). They are not routed: the
 > apex hostnames are not moved to them until an operator does so per ADR 027. The 2026-10-01
@@ -67,7 +71,7 @@ hypothetical: it happened on 2026-09-04, and both repositories failed intermitte
 the amendment in `adr/014-edge-owned-development-tunnel.md`.
 
 `compose.yaml` pins `cloudflare/cloudflared:2026.8.2`, reads `CLOUDFLARED_TOKEN` **and nothing
-else**, and starts with the standard Dev Container lifecycle. The token stays in the gitignored host
+else**, and starts with `scripts/dev-start --tunnel`. The token stays in the gitignored host
 `.env` and is passed only to the sidecar.
 
 There is deliberately one variable and no fallback chain. Global uses the same variable name in its
@@ -242,8 +246,7 @@ Needs no credential. Nothing below stores or prints a token.
 # 1. Put the Edge-specific connector token in the gitignored root `.env`:
 #    CLOUDFLARED_TOKEN=<Edge tunnel token>
 #    chmod 600 .env
-#    In the devcontainer the connector starts automatically.
-scripts/dev-start --tunnel     # only for the non-devcontainer path
+scripts/dev-start --tunnel
 
 # 2. Start each dev server needed for this check. The root has no dev fan-out.
 pnpm --dir app/core run dev

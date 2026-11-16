@@ -365,7 +365,7 @@ describe('waitFor', () => {
 });
 
 describe('isInsideContainer', () => {
-  it('detects the devcontainer and the docker marker file', () => {
+  it('detects the workspace container and the docker marker file', () => {
     expect(isInsideContainer({ DEVCONTAINER: '1' }, () => false)).toBe(true);
     expect(isInsideContainer({}, (path) => path === '/.dockerenv')).toBe(true);
     expect(isInsideContainer({}, () => false)).toBe(false);

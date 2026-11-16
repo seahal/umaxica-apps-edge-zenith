@@ -31,3 +31,6 @@ Current boundary records:
 - [ADR 025](025-csp-report-ownership.md) — CSP violation report ownership (contract only; implementation deferred)
 - [ADR 026](026-tanstack-start-stable-caret-range.md) — TanStack Start stable; `^` catalog range, single Router, plain entry for Publishing cells
 - [ADR 027](027-reintroduce-app-com-org-apex-units.md) — app/com/org apex Hono units reintroduced (supersedes ADR 024); Cloudflare cutover pending
+- [ADR 028](028-remove-development-container-and-compose.md) — development container and Podman Compose removed; Tunnel connector replacement undecided
+- [ADR 029](029-use-direnv.md) — development environment loaded with direnv from `.envrc`
+- [ADR 030](030-use-mise.md) — runtime versions pinned and installed with mise

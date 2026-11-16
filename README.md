@@ -29,13 +29,11 @@ Sibling repositories split out of this one:
 ## Prerequisites
 
 - Node.js 26.13.1 — Active LTS "Lithium" (declared in
-  `package.json#devEngines.runtime`, matched by `Containerfile` as
-  `node:26.13.1-trixie`)
+  `package.json#devEngines.runtime`)
 - [pnpm](https://pnpm.io/) 12.11.2 (declared in
-  `package.json#devEngines.packageManager`, matched by `Containerfile`) — the
+  `package.json#devEngines.packageManager`) — the
   ONLY package manager; `pnpm-lock.yaml` is the only lockfile and
   `test/package-manager-invariants.test.ts` enforces both
-- Podman with `podman-compose` (optional, for the Dev Container)
 
 ## Workspaces
 
@@ -99,15 +97,11 @@ pnpm install
 # NOT run on install and the hooks are not installed for you.
 pnpm exec lefthook install
 
-# Browsers for `pnpm run test:e2e`. Neither the image nor CI installs one;
-# Containerfile provides Chromium's shared libraries but no browser binary.
+# Browsers for `pnpm run test:e2e`. CI does not install one.
 pnpm exec playwright install chromium
 
 # Run a specific workspace
 pnpm --filter <workspace> run dev   # e.g. com/core, app/core
-
-# Podman (optional)
-podman compose up -d && podman compose exec core bash -l
 ```
 
 ## Scripts
@@ -206,225 +200,30 @@ confusing with one another:
 - **Declaration** — `devEngines`, replacing the legacy `packageManager` field.
   pnpm records the resolved package-manager version in `pnpm-lock.yaml`, which
   the legacy field alone did not guarantee.
-- **Installation** — the Dev Container installs pnpm from the standalone script
-  at a version fixed by `ARG PNPM_VERSION`; CI installs it with
+- **Installation** — install pnpm with any version manager; CI installs it with
   [`pnpm/setup`](https://github.com/pnpm/setup), which reads `devEngines`
   directly. Neither uses Corepack. `pnpm/setup` supplies Node as well, so CI
   has no separate `setup-node` step and no floating major version.
 - **Enforcement** — pnpm's default `pmOnFail: download` runs the declared
-  version if the invoking one differs, and
-  `test/development-container-security.test.ts` fails if `Containerfile` and
-  `package.json` ever disagree. `runtime.onFail` is `warn`, deliberately not
+  version if the invoking one differs. `runtime.onFail` is `warn`, deliberately not
   `download`: `download` would have pnpm fetch a second Node.js into
-  `node_modules` instead of using the image's.
+  `node_modules` instead of using the installed one.
 
-Bumping a version therefore means editing `package.json` and `Containerfile`
-together; the test tells you when you have edited only one.
+Bumping a version means editing `package.json`.
 
-### Podman / DevContainer
+### Development environment
 
-The development environment is started with the Dev Containers CLI over
-rootless Podman.
-
-- **Base image**: `node:26.13.1-trixie` from `Containerfile`, with pnpm 12.11.2
-  pre-installed via the standalone script documented at
-  <https://pnpm.io/installation>. Both are pinned to exact versions so a
-  rebuild reproduces the same toolchain, and both match the sibling Rails repo
-  (`seahal/umaxica-apps-jit-global`).
-- **No Corepack**: the image deletes it (`npm rm --global corepack`) rather
-  than merely declining to call it. Node ships Corepack only below 25.0.0 and
-  pnpm no longer documents it as an installation method, so it is a dependency
-  with an expiry date; removing it also stops `corepack enable` from putting a
-  second `pnpm` on `PATH`. The standalone install under `$PNPM_HOME/bin` is
-  the single source of pnpm in the image.
-- **Package manager**: use the directly available `pnpm` command; the `pn` and
-  `pnx` short commands are also on `PATH`. Scripts and documented commands
-  stay on `pnpm`. npm, yarn and Bun are intentionally absent from the
-  workflow.
-- **DevContainer**: configured in `.devcontainer/devcontainer.json`
-  - Extensions: Claude Code, ChatGPT, Oxc and Oxfmt, Tailwind CSS, and the
-    GitHub and container tooling
-  - Disabled: ESLint, Prettier, GitLens, GitHub Copilot
-  - No security scanner runs in the image: secret scanning is a CI job
-    (gitleaks), and the pre-commit and pre-push gates are Lefthook's, declared
-    in `lefthook.yml`. `docs/development/static-analysis-and-hygiene.md` has
-    the full gate table; `SECURITY.md` describes the posture as a whole.
-- Runs as the non-root `edge` user (uid/gid 1000) via
-  `userns_mode: keep-id:uid=1000,gid=1000`, which maps the host user onto 1000
-  whatever its host id is, so no host-side hook has to discover it;
-  the container has no `sudo` or `visudo`, and `su` cannot authenticate as
-  root.
-
-Start the Dev Container straight from a fresh clone — no local file has to be
-created first:
-
-```bash
-git clone https://github.com/seahal/umaxica-apps-edge-zenith.git
-cd umaxica-apps-edge-zenith
-docker compose config    # or: podman compose config -- resolves as-is
-
-scripts/devcontainer-up
-```
-
-`CLOUDFLARED_TOKEN` in the gitignored root `.env` is only needed if you
-actually want the Cloudflare Tunnel connector; without it the connector starts
-with an empty token and everything else is unaffected.
-
-The launcher supplies the mandatory Podman options and serializes Dev Container
-Feature builds against the CLI's host-global temporary image name. Run it as
-the normal rootless user, never through `sudo`. See
-[Dev Containers CLI startup on rootless Podman](docs/development/devcontainer-cli-podman-startup.md).
-
-The direct Compose launcher remains available, and is the path that applies a
-local override:
-
-```bash
-scripts/dev-start [--rails] [--tunnel]
-podman compose exec core bash -l
-```
-
-#### Running without an editor
-
-`core` is a workspace container: it parks on `sleep infinity` and you start dev
-servers inside it by hand. If you would rather not run an editor at all, each
-workspace unit is also a Compose service of its own, behind the `app` profile:
-
-```bash
-podman compose up                          # the shared services only
-podman compose --profile app up net-apex   # just net/apex, on 5201
-podman compose --profile app up            # all twenty dev servers
-```
-
-Each service runs that unit's own `pnpm run dev` and publishes the port that
-script already binds, so the URLs are the ones in the port table above. A bare
-`podman compose up` deliberately starts no dev server — that is the shape the
-Dev Container needs, and the shape you want before a build or a test run.
-
-`core` and the per-unit services publish the same host ports, so the two shapes
-are mutually exclusive: stop the Dev Container before `--profile app`.
-
-#### The three compose files
-
-```text
-compose.yaml                   = the shared services, plus the `app` profile
-.devcontainer/compose.yaml     = `core`, the workspace container
-compose.override.yaml          = optional, gitignored, yours
-compose.override.yaml.example  = documented example, tracked
-```
-
-| File                            | Holds                                                                                                                                                                                                 | Edit it?                                   |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `compose.yaml`                  | the shared services — the Edge-owned `cloudflare-tunnel` connector, the networks and volumes — plus one dev-server service per workspace unit behind `profiles: [app]`                                | only as a change that applies to everyone  |
-| `.devcontainer/compose.yaml`    | `core`, the workspace container: the SELinux `label=disable`, the twenty published ports, the `GH_TOKEN` passthrough, `sleep infinity`. It lives here so a bare `podman compose up` does not start it | only as a change that applies to everyone  |
-| `compose.override.yaml`         | host-specific convenience only — an ssh-agent socket, a `known_hosts` bind, machine-local ports, experiments                                                                                          | yes, freely; it is yours and is gitignored |
-| `compose.override.yaml.example` | a documented example of the above                                                                                                                                                                     | only to change what the example teaches    |
-
-**A fresh clone needs no override.** `compose.yaml` and
-`.devcontainer/compose.yaml` between them are a complete, supported development
-environment on Ubuntu, on RHEL/Fedora with SELinux Enforcing, under Docker and
-under rootless Podman. Nothing copies the example
-into place, and nothing fails because the override is absent — this is asserted
-by `test/compose-local-override-invariants.test.ts`.
-
-Two consequences of that contract are worth knowing:
-
-- **SELinux lives in the tracked compose files.** `core` carries
-  `security_opt: [no-new-privileges:true, label=disable]`. The bind mounts here
-  deliberately carry no `:z`/`:Z`, which would relabel your host tree;
-  `label=disable` is scoped to this one container and is simply ignored on hosts
-  without SELinux. RHEL is a supported host, so making it work is not a chore we
-  hand to the developer.
-- **The Dev Container does not load your override.** The Dev Containers CLI
-  passes each `dockerComposeFile` entry to Compose as `-f`, and Compose only
-  auto-discovers `compose.override.yaml` when _no_ `-f` is given. So
-  `.devcontainer/devcontainer.json` lists the two tracked files alone, and a bare
-  `docker compose` (auto-discovery) or `scripts/dev-start` (explicit `-f` when
-  the file exists) is where an override takes effect. VS Code already forwards
-  your ssh-agent into the container for Git on its own.
-
-To create one:
-
-```bash
-cp compose.override.yaml.example compose.override.yaml   # optional
-```
-
-Keep the `name: umaxica-apps-edge-zenith` line: Compose takes the project name from the
-last file that sets one, so a divergent value forks the project into a second
-set of containers and volumes.
-
-The example forwards no ssh-agent socket by default. The socket path exists on
-some machines and not others, and a stale one fails the bind before any
-container starts — so if you want Git over SSH inside the container, uncomment
-the bind in your own copy:
-
-```yaml
-services:
-  core:
-    environment:
-      SSH_AUTH_SOCK: /ssh-agent
-    volumes:
-      - type: bind
-        source: ${SSH_AUTH_SOCK}
-        target: /ssh-agent
-```
-
-Only the socket, never a private key: the key never leaves your host agent.
-
-##### Migrating from `compose.custom.yaml`
-
-`compose.custom.yaml` is retired. It was gitignored, so nothing deletes yours —
-but it is no longer loaded by anything.
-
-```bash
-mv compose.custom.yaml compose.override.yaml
-```
-
-Then **delete `label=disable` and `GH_TOKEN` from your copy**: both are now in
-`compose.yaml`. `security_opt` entries are _appended_ rather than replaced, so a
-restated `label=disable` makes Compose v2.24+ reject the merge with
-`services.core.security_opt items at 0 and 1 are equal`. `scripts/dev-start`
-prints a reminder if it finds the old file.
-
-If you have nothing host-specific in it, just delete it:
-
-```bash
-rm compose.custom.yaml
-```
-
-There is no credential overlay. GitHub access is the host's, borrowed through
-`GH_TOKEN` (and an ssh-agent socket, if you add one to your override); every
-other credential is obtained inside the running container through a browser flow
-and is discarded when the container is recreated — see
+There is no development container or Compose setup; units run directly on your
+machine. See the
+[development environment overview](docs/development/development-environment-overview.md),
 [Git and GitHub access](docs/development/git-and-github-access.md) and
 [Credential and secret management](docs/development/credential-and-secret-management.md).
 
-#### Getting an interactive shell
-
-Use `podman compose exec` (or `podman exec -it`) — both allocate a
-pseudo-terminal:
-
-```bash
-podman compose exec core bash -l
-podman exec -it umaxica-apps-edge-zenith-core-1 bash -l
-```
-
-`devcontainer exec` is for **one-shot commands only**. It wires stdin to a
-plain pipe and never allocates a PTY, so the shell has no line discipline:
-Ctrl+C is delivered as a raw `0x03` byte instead of `SIGINT`, line editing and
-history are dead, and Ctrl+D closes the pipe rather than sending EOF — the
-shell exits instantly and it looks like the container died. Confirm with
-`tty`: an interactive shell answers `/dev/pts/N`, a broken one answers
-`not a tty`. VS Code's integrated terminal allocates its own PTY and is
-unaffected.
-
-Note also that `tty: true` / `stdin_open: true` in `compose.yaml` apply to
-PID 1 (`sleep infinity`) only — they have no bearing on shells started later
-via `exec`.
-
 ### Cloudflare
 
-The standard Dev Container starts an Edge-owned Tunnel connector. Put its
-dedicated connector token in the gitignored root `.env` as
+The Edge-owned Tunnel connector was started by the removed `scripts/dev-start
+--tunnel`; no replacement is defined yet. Its
+dedicated connector token belongs in the gitignored root `.env` as
 `CLOUDFLARED_TOKEN`; this is not a Cloudflare API token, and it must not be
 the value Global uses for the same variable name in its own `.env`. `vpc_services` remains independent and exists only in
 the explicit `env.vpc` development environment; production remains
@@ -437,16 +236,13 @@ not fan development servers out across workspaces.
 pnpm --dir app/core run dev
 ```
 
-`compose.yaml` defines the Edge-owned connector alongside `core`. It reaches
-development services at `http://core:<port>` over this compose project's
-default network. Global shares neither this network nor this tunnel. Public
+Global does not share the Edge tunnel. Public
 Hostnames on the Edge tunnel remain protected by Cloudflare Access. See
 `docs/operations/cloudflare-tunnel-development.md` and
 `adr/014-edge-owned-development-tunnel.md`.
 
-To reach Rails from local Node development, set `EDGE_RAILS_NETWORK` to the
-existing Rails rootless Podman network and use `scripts/dev-start --rails`.
-Access credentials are reserved for the independent `scripts/check-tunnel`
+To reach a local Rails from local Node development, export
+`EDGE_LOCAL_RAILS_ENABLED` in your shell. Access credentials are reserved for the independent `scripts/check-tunnel`
 path.
 
 Connectivity diagnostics are first-class root scripts:
@@ -495,8 +291,8 @@ file each `.hurl` file replaced. All twenty units implement the same contract,
 including `dev/apex`; none is exempt.
 
 Root-level `vitest run --dir test` runs only `test/` — the repository
-invariants (package manager, deployment-unit boundaries, compose files,
-container security). There is no root Vitest config. A unit's tests live in
+invariants (package manager, deployment-unit boundaries, connectivity
+contracts). There is no root Vitest config. A unit's tests live in
 `<unit>/test/` and run via `pnpm --dir <unit> run test`.
 
 ### Running them
@@ -646,13 +442,13 @@ See [Workers Builds configuration](https://developers.cloudflare.com/workers/ci-
 
 Cloudflare workspaces use `wrangler.jsonc` (`vars` + environments).
 
-For local Compose development, the workspace URL convention is:
+For local development, the workspace URL convention is:
 
 ```text
 JIT_{COM,ORG,APP}_{CORE,DOCS,NEWS,INFO,HELP}_URL
 ```
 
-Compose defaults map those names to the local dev ports for each workspace.
+Map those names to the local dev ports for each workspace.
 Use the same naming pattern in other workspaces when you need a self URL or a
 cross-workspace link target.
 

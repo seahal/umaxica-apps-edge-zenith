@@ -42,7 +42,7 @@
 
 ### 4. `README.md`
 
-- `docker compose up && docker compose exec core bash` のような記述があれば `podman compose up -d && podman compose exec core bash` に書き換える(Podman完全移行に合わせるドキュメント整合)。
+- `docker compose up && docker compose exec core bash` のような記述があれば `podman compose up -d && podman compose -f compose.yaml -f compose.workspace.yaml exec core bash` に書き換える(Podman完全移行に合わせるドキュメント整合)。
 
 ## 一回限りの移行手順(ホスト側で実行)
 
@@ -73,31 +73,31 @@ podman compose up -d
 
 ```sh
 # ユーザー確認
-podman compose exec core id                      # uid=1000(edge) gid=1000(group), sudoグループなし
-podman compose exec core sh -lc 'printf "HOME=%s\n" "$HOME"'
-podman compose exec core sh -lc 'test "$(id -u)" -ne 0'
-podman compose exec core sh -lc 'test -w "$HOME"'
-podman compose exec core sh -lc 'test -w "$PWD"'
+podman compose -f compose.yaml -f compose.workspace.yaml exec core id                      # uid=1000(edge) gid=1000(group), sudoグループなし
+podman compose -f compose.yaml -f compose.workspace.yaml exec core sh -lc 'printf "HOME=%s\n" "$HOME"'
+podman compose -f compose.yaml -f compose.workspace.yaml exec core sh -lc 'test "$(id -u)" -ne 0'
+podman compose -f compose.yaml -f compose.workspace.yaml exec core sh -lc 'test -w "$HOME"'
+podman compose -f compose.yaml -f compose.workspace.yaml exec core sh -lc 'test -w "$PWD"'
 
 # sudo系コマンドの不存在
-podman compose exec core sh -lc '! command -v sudo'
-podman compose exec core sh -lc '! command -v visudo'
+podman compose -f compose.yaml -f compose.workspace.yaml exec core sh -lc '! command -v sudo'
+podman compose -f compose.yaml -f compose.workspace.yaml exec core sh -lc '! command -v visudo'
 
 # su が実質使えないことの確認(バイナリの有無ではなく昇格不可を確認)
-podman compose exec core sh -lc 'su -c "id" root </dev/null; echo "exit=$?"'   # 認証失敗で失敗するはず
+podman compose -f compose.yaml -f compose.workspace.yaml exec core sh -lc 'su -c "id" root </dev/null; echo "exit=$?"'   # 認証失敗で失敗するはず
 
 # 所有権(chownなしで正しいはず)
-podman compose exec core sh -lc 'ls -ld ~/.cache ~/.local ~/.local/share ~/workspace ~/workspace/node_modules'
+podman compose -f compose.yaml -f compose.workspace.yaml exec core sh -lc 'ls -ld ~/.cache ~/.local ~/.local/share ~/workspace ~/workspace/node_modules'
 
 # pnpm
-podman compose exec core sh -lc 'pnpm --version && pnpm install --frozen-lockfile && pnpm run build && pnpm run test'
-podman compose exec core sh -lc 'pnpm install --lockfile-only'   # 更新系の安全確認
+podman compose -f compose.yaml -f compose.workspace.yaml exec core sh -lc 'pnpm --version && pnpm install --frozen-lockfile && pnpm run build && pnpm run test'
+podman compose -f compose.yaml -f compose.workspace.yaml exec core sh -lc 'pnpm install --lockfile-only'   # 更新系の安全確認
 
 # Codex
-podman compose exec core sh -lc 'ls -ld ~/.codex && codex --version'  # 実際の起動確認はdevcontainer exec経由で行う
+podman compose -f compose.yaml -f compose.workspace.yaml exec core sh -lc 'ls -ld ~/.codex && codex --version'  # 実際の起動確認はdevcontainer exec経由で行う
 
 # リポジトリ操作
-podman compose exec core sh -lc 'git status && touch .permission-test && rm .permission-test'
+podman compose -f compose.yaml -f compose.workspace.yaml exec core sh -lc 'git status && touch .permission-test && rm .permission-test'
 
 # 再構築(キャッシュあり/なし)
 podman compose build core

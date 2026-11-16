@@ -104,9 +104,8 @@ Worth knowing before you report, because these are deliberate:
   request ID, fixed service/environment/method/route, final status, duration
   and rough outcome. No emitter accepts free text, credentials, query, body or
   exception details.
-- **Secrets.** No credential lives in the repository or the container image.
-  See `docs/development/credential-and-secret-management.md` and
-  `docs/development/container-security-policy.md`.
+- **Secrets.** No credential lives in the repository.
+  See `docs/development/credential-and-secret-management.md`.
 - **CI.** `.github/workflows/integration.yaml` runs a blocking
   `pnpm audit --audit-level=high` and gitleaks secret scanning on every push
   and pull request. Dependabot checks npm dependencies weekly

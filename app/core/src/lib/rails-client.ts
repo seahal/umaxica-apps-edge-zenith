@@ -132,7 +132,7 @@ export function createRailsClient(fetcher: RailsFetcher, origin: string): RailsC
  *
  * One transport in every tier: the Worker's own `fetch` to `RAILS_ORIGIN`. The
  * local loop differs only in where the value comes from (`.dev.vars`, pointing at
- * the development container's Rails), never in code.
+ * a local Rails), never in code.
  *
  * `fetch` is wrapped rather than passed as `{ fetch }`: called as a method of
  * another object, the runtime's `fetch` receives the wrong `this`, which workerd

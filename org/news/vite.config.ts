@@ -43,8 +43,8 @@ import { defineConfig } from 'vite';
  * to `not-configured`.
  *
  * **The forwarding happens only while SERVING, never while building.**
- * `compose.yaml` exports `EDGE_LOCAL_RAILS_ENABLED` container-wide, so without
- * the guard a `pnpm run build` inside the development container would bake both
+ * A shell that exports `EDGE_LOCAL_RAILS_ENABLED` keeps it for every command, so
+ * without the guard a `pnpm run build` in that shell would bake both
  * flags into `dist/server/wrangler.json`, and a deployed production Worker would
  * take the direct transport to a `.localhost` origin instead of the VPC binding.
  */

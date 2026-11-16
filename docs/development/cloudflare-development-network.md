@@ -1,5 +1,9 @@
 # Cloudflare development network
 
+> **2026-11-16 — development container and Podman Compose removed.** Every reference below to
+> `compose.yaml`, `core`, `scripts/dev-start`, Podman networks or the containerised connector
+> describes the removed setup. No replacement way to run the Tunnel connector or the private Rails network is defined yet.
+
 A missing Workers binding is never fabricated and never falls back to Access or another
 environment.
 

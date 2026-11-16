@@ -21,9 +21,6 @@
  * edited and the rest left behind, or a new frame added without a client at all.
  * Nothing at runtime notices either. These assertions read the files directly,
  * so they need no container and no Cloudflare credentials.
- *
- * `test/compose-tunnel-invariants.test.ts` already asserts the fifteen clients
- * exist and strip the `cf-access-client-*` headers; that is not repeated here.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -659,28 +656,19 @@ describe('vpc probe', () => {
 });
 
 describe('local Rails connectivity script', () => {
-  it('verifies the Health API, not operational JSON probes', () => {
-    const script = read('scripts/check-rails');
-    expect(script).toContain('/api/v0/health.json');
-    expect(script).not.toContain('/health/liveness.json');
-    expect(script).toContain('Rails reached, status=fail');
-    expect(script).toContain('unreachable');
-  });
-
-  it.each(['scripts/check-rails', 'tools/verify-edge-connectivity.mjs'])(
+  it.each(['tools/verify-edge-connectivity.mjs'])(
     '%s requires the same Health API fields the Worker requires',
     (sibling) => {
       /*
-       * Three implementations of the ADR 016 contract, in three places, reached by
-       * three transports: the Worker, `scripts/check-rails` over `podman exec` +
-       * `curl`, and the connectivity checker over a remote-binding probe. That is
+       * Two implementations of the ADR 016 contract, reached by two transports:
+       * the Worker, and the connectivity checker over a remote-binding probe. That is
        * deliberate — an operator needs a second opinion when the Worker is the
        * thing under suspicion — and it is exactly the arrangement where one side
        * is tightened and the others are not.
        *
        * `timestamp` became required on 2026-09-06 and is the field that proved it:
        * it landed in the fifteen copies alone. So the required set is pinned
-       * across all three, rather than each being asserted against its own idea of
+       * across both, rather than each being asserted against its own idea of
        * the contract.
        */
       const source = read(sibling);

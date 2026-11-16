@@ -79,19 +79,6 @@ describe('apex deployment units', () => {
     }
   });
 
-  it('each own one Compose service, published port and Dev Container forward', () => {
-    const compose = read('compose.yaml');
-    const devCompose = read('.devcontainer/compose.yaml');
-    const devcontainer = read('.devcontainer/devcontainer.json');
-    for (const unit of REINTRODUCED) {
-      const { port } = APEX[unit];
-      expect(count(compose, new RegExp(`^ {2}${unit.replace('/', '-')}:$`, 'mu')), unit).toBe(1);
-      expect(count(compose, `'127.0.0.1:${port}:${port}'`), unit).toBe(1);
-      expect(count(devCompose, `'127.0.0.1:${port}:${port}' # ${unit}`), unit).toBe(1);
-      expect(count(devcontainer, `"${port}": {`), unit).toBe(1);
-    }
-  });
-
   it('each appear once in every CI unit matrix', () => {
     const integration = read('.github/workflows/integration.yaml');
     for (const unit of REINTRODUCED) {

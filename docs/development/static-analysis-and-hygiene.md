@@ -179,7 +179,7 @@ separate from the 150 kB client-JavaScript ceiling used by TanStack Start.
 ### Why no Size Limit preset
 
 `@size-limit/preset-app` pulls in `@size-limit/time`, which needs a headless
-Chrome. Neither `Containerfile` nor the workflow installs a browser binary —
+Chrome. The workflow installs no browser binary —
 the same reason `test:e2e` is not a CI gate. Only `size-limit` and
 `@size-limit/file` are installed. The webpack and esbuild plugins are not needed
 either: Vite has already bundled everything being measured.

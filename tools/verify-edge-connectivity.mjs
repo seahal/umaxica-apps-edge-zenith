@@ -1569,7 +1569,7 @@ export function buildLinkIndex(surfaces = loadSurfaces()) {
       { path: '/', label: 'home' },
       { path: '/health', label: 'health' },
     ].map((u) => ({ ...u, href: `http://localhost:${surface.port}${u.path}` })),
-    // Same port on purpose: it is already forwarded by the devcontainer, so the
+    // Same port on purpose: it is already published by the workspace container, so the
     // VPC-connected app appears at the URL the developer already has open.
     vpcCommand: `CLOUDFLARE_API_TOKEN= pnpm --filter ${surface.pkgName} run dev:vpc`,
   }));
@@ -1613,7 +1613,7 @@ function renderLinksHtml(index) {
 </style>
 <main>
   <h1>Edge local check links</h1>
-  <p class="sub">All fifteen Rails-backed frames. Open from the <strong>host</strong> browser — every port is forwarded by the devcontainer.</p>
+  <p class="sub">All fifteen Rails-backed frames. Open from the <strong>host</strong> browser — every port is published by the workspace container.</p>
 
   <div class="note">
     <strong>These links are not VPC.</strong> Under <code>pn run dev</code> the frames run on Node with

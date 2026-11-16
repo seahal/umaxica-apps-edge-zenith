@@ -1,5 +1,9 @@
 # Edge connectivity acceptance
 
+> **2026-11-16 — development container and Podman Compose removed.** Every reference below to
+> `compose.yaml`, `core`, `scripts/dev-start`, Podman networks or the containerised connector
+> describes the removed setup. No replacement way to run the Tunnel connector is defined yet.
+
 > **2026-10-14 — app/com/org apex reintroduced** as repository units by
 > [ADR 027](../../adr/027-reintroduce-app-com-org-apex-units.md). They are not routed: the
 > apex hostnames are not moved to them until an operator does so per ADR 027. The 2026-10-01
