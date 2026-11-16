@@ -1,0 +1,42 @@
+---
+# Cloudflare Tunnel connector for this repository's host-run `vp dev` workers. This file holds
+# only the connector: the workers themselves run on the host (ADR 028), and nothing else belongs
+# here. Each repository owns its own tunnel and token so that no repository can change or take
+# over another one's routes (ADR 014).
+#
+# Start it explicitly; a bare `podman compose up` starts nothing:
+#
+#   podman compose --profile tunnel up -d cloudflare-tunnel
+#
+# TUNNEL_TOKEN identifies this repository's remotely managed tunnel. Put CLOUDFLARED_TOKEN in the
+# git-ignored .envrc.credential; never commit or paste it. There is no fallback variable: an unset
+# token must leave this tunnel down, never join another repository's tunnel.
+#
+# The connector keeps its own network namespace. pasta's `--map-host-loopback 169.254.1.3` makes
+# 169.254.1.3 inside the container reach the host's 127.0.0.1, and `extra_hosts` points the
+# connector name used by the dashboard ingress (`http://edge-zenith:<port>`) at it. Worker ports:
+# app 5401, com 5101, org 5301, net 5201, dev 5501.
+# Each worker's Vite `server.allowedHosts` accepts its public hostname, which cloudflared passes
+# through as the Host header. Every public hostname must stay behind Cloudflare Access (ADR 008).
+#
+# `--protocol auto` prefers QUIC (outbound UDP 7844) and falls back to HTTP/2 instead of exiting.
+# `--no-autoupdate`: the image tag is the release we run. `on-failure:3` bounds the restart loop
+# when the token is missing or wrong.
+name: edge-zenith
+
+services:
+  cloudflare-tunnel:
+    profiles: [tunnel]
+    image: docker.io/cloudflare/cloudflared:2026.11.0
+    command: tunnel --no-autoupdate --protocol auto --metrics 127.0.0.1:2000 run
+    environment:
+      TUNNEL_TOKEN: '${CLOUDFLARED_TOKEN:-}'
+    network_mode: 'pasta:--map-host-loopback,169.254.1.3'
+    extra_hosts:
+      - 'edge-zenith:169.254.1.3'
+    restart: on-failure:3
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

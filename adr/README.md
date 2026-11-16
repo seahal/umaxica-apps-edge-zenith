@@ -22,3 +22,4 @@ package counts and deployment inventories are not current configuration.
 - [ADR 003](003-apex-direct-composition.md) records the Hono composition boundary.
 - [ADR 008](008-edge-development-tunnel-exposure.md) records the earlier development-surface Tunnel design and its current Access policy.
 - [ADR 024](024-retire-app-com-org-apex-units.md) is superseded by ADR 027 and remains as history.
+- [ADR 032](032-tunnel-only-compose.md) — Tunnel connector runs from a tunnel-only `compose.yaml`
