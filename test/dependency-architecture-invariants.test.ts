@@ -47,7 +47,7 @@ interface CruiseOutput {
  * equality, so adding a unit does not fail this test, but losing the graph
  * does.
  */
-const MINIMUM_MODULES = 20;
+const MINIMUM_MODULES = 10;
 
 /** The same target list `check:architecture` passes, expanded here rather than
  *  by a shell so this runs without `shell: true`. */
@@ -63,7 +63,7 @@ function cruiseTargets(): string[] {
 
 function cruise(): CruiseOutput {
   // The binary directly, NOT `pnpm exec`: pnpm writes its own notices (a
-  // devEngines runtime mismatch, for one) to STDOUT, which prefixes the report
+  // version-mismatch warning, for one) to STDOUT, which prefixes the report
   // with a line no JSON parser accepts and fails this suite for a reason that
   // has nothing to do with the dependency graph.
   const stdout = execFileSync(

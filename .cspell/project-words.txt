@@ -28,17 +28,12 @@ NOERROR     # DNS response codes, in the tunnel operations runbook
 NXDOMAIN
 
 # --- The toolchain, by package or binary name ---
-nuqs        # named in plans/ only; the catalog entry it pinned is gone
 Pulumi      # named in docs/operations/ only to record that it is NOT used
 tsgolint
 hurlfmt
 syncpackrc
 smol        # smol-toml, an advisory floor in pnpm-workspace.yaml
-endoflife   # endoflife.date
-jscoverage
 inlang      # the localization project format and Paraglide compiler ecosystem
-publishedat # generated Paraglide message identifier
-searchnoresults # generated Paraglide message identifier
 Pagy        # Rails offset-pagination gem; Edge forwards page numbers only
 GHSA        # GitHub advisory identifiers
 qqqr        # ...and a fragment of one: GHSA-8988-4f7v-96qf's neighbour
@@ -65,8 +60,6 @@ Ghostty
 # --- quoted from tailnet configuration and the tailscale/tailscale image.
 tailnet
 tskey
-netavark
-DERP
 
 # --- Chromium's shared-library dependencies, listed in Containerfile so
 # --- Playwright can run. These are package names, not words.
@@ -94,7 +87,7 @@ Noto
 chws        # the OpenType tag for contextual half-width spacing
 
 # --- Dev container features and editor extension publishers, quoted verbatim
-# --- from .devcontainer/ and .vscode/ identifiers.
+# --- from .vscode/ identifiers and the retired dev container setup.
 aiassistant
 bradlc
 csjones
@@ -131,7 +124,6 @@ sess
 creds
 ecom
 changeme
-blkd        # the BLOCKED status abbreviation in tools/verify-edge-connectivity.mjs
 SPOF
 ERRO
 PKCE        # the OAuth Proof Key for Code Exchange extension, RFC 7636
@@ -155,3 +147,6 @@ zizmor      # GitHub Actions static analyser (the `zizmor` job)
 pipx        # runs zizmor from PyPI on ubuntu-slim
 xper
 unlayered   # CSS cascade term: rules outside any @layer
+
+# --- Local tooling ---
+envrc       # direnv's per-directory file (.envrc, .envrc.credential, .envrc.local)

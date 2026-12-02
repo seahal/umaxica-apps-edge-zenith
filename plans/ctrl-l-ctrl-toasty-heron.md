@@ -71,7 +71,7 @@ not a tty
 対話シェルは以下を使う旨を 1 節追加する:
 
 ```bash
-podman compose exec core bash -l          # 既定で -it 相当
+podman compose -f compose.yaml -f compose.workspace.yaml exec core bash -l          # 既定で -it 相当
 podman exec -it umaxica-apps-edge-dc-core-1 bash -l
 ```
 
@@ -87,7 +87,7 @@ VS Code の統合ターミナルから入る場合は拡張機能側が PTY を�
 ## 検証
 
 1. コンテナを再作成する（`remoteEnv` の変更は再作成が必要）。
-2. `podman compose exec core bash -l` で入り、以下を確認する:
+2. `podman compose -f compose.yaml -f compose.workspace.yaml exec core bash -l` で入り、以下を確認する:
    - `tty` → `/dev/pts/N` が返る（`not a tty` でないこと）
    - `echo $TERM` → `xterm-256color`
    - `infocmp $TERM > /dev/null && echo ok` → `ok`
