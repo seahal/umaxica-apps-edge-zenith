@@ -31,7 +31,23 @@ export default defineConfig({
   // `dist/client`, where they would be served as public static assets.
   environments: { umaxica_apps_edge_zenith_app: { build: { sourcemap: true } } },
   plugins: [cloudflare({ inspectorPort: 9401 }), tailwindcss()],
-  server: { allowedHosts: ['umaxica.app'] },
+  server: {
+    allowedHosts: ['umaxica.app'],
+    fs: {
+      // Setting deny replaces Vite's defaults. Keep them alongside our local credential patterns.
+      deny: [
+        '.env',
+        '.env.*',
+        '*.{crt,pem,key,p12,pfx,cer,der}',
+        '.npmrc',
+        '.yarnrc.yml',
+        '**/.git/**',
+        '.dev.vars',
+        '.dev.vars.*',
+        '.envrc.*',
+      ],
+    },
+  },
   test: {
     coverage: {
       exclude: [
